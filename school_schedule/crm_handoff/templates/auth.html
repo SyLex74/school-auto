@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Вход и регистрация{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+.auth-container { min-height:70vh; padding:32px 16px; }
+.auth-card { max-width:820px; }
+.auth-header { display:flex; }
+.auth-header .tab-btn { flex:1; }
+.auth-form { display:none; }
+.auth-form.active { display:block; }
+.registration-kind { display:flex; gap:10px; margin:16px 0 22px; }
+.registration-kind button { flex:1; border:1px solid #cbd5e1; border-radius:10px; padding:12px; background:#f8fafc; color:#0f172a; cursor:pointer; font-weight:600; }
+.registration-kind button.active { border-color:#0b3b5c; background:#eaf4fa; color:#0b3b5c; }
+.registration-panel { display:none; }
+.registration-panel.active { display:block; }
+.org-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+.org-grid .wide { grid-column:1/-1; }
+.org-grid input { width:100%; box-sizing:border-box; }
+.moderation-note { margin:16px 0; padding:13px 15px; border-radius:10px; background:#eff6ff; color:#164e63; line-height:1.5; }
+.form-section-title { font-size:1rem; font-weight:600; color:#0a2f44; margin:22px 0 14px; padding-bottom:8px; border-bottom:2px solid #e2e8f0; }
+.help-text { font-size:.8rem; color:#64748b; margin-top:5px; }
+.school-status { font-size:.8rem; padding:8px 12px; border-radius:8px; margin-top:8px; border:1px solid #e2e8f0; }
+.school-status.free { background:#d1fae5; color:#065f46; }
+.school-status.taken { background:#fee2e2; color:#991b1b; }
+@media(max-width:600px) { .org-grid { grid-template-columns:1fr; } .org-grid .wide { grid-column:auto; } .registration-kind { flex-direction:column; } .tab-content { padding:20px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+<div class="auth-card">
+    <div class="auth-header">
+        <button type="button" class="tab-btn {% if active_tab != 'register' %}active{% endif %}" data-tab="login">Вход</button>
+        <button type="button" class="tab-btn {% if active_tab == 'register' %}active{% endif %}" data-tab="register">Регистрация</button>
+    </div>
+    <div class="tab-content">
+        {% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+
+        <section id="login-form" class="auth-form {% if active_tab != 'register' %}active{% endif %}">
+            <h2>Вход</h2>
+            <form method="post" action="{% url 'schedule_app:auth' %}">
+                {% csrf_token %}<input type="hidden" name="form_type" value="login">
+                {% if login_form.non_field_errors %}<ul class="errorlist">{% for error in login_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                {% for field in login_form %}<div class="form-group {% if field.errors %}error{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}</div>{% endfor %}
+                <button class="btn-auth" type="submit">Войти</button>
+            </form>
+            <hr><p class="switch-link">Нет аккаунта? <a href="#register" data-tab-link="register">Зарегистрироваться</a></p>
+        </section>
+
+        <section id="register-form" class="auth-form {% if active_tab == 'register' %}active{% endif %}">
+            <h2>Регистрация</h2>
+            <p>Выберите тип регистрации. Для организации доступ откроется после премодерации.</p>
+            <div class="registration-kind" role="tablist" aria-label="Тип регистрации">
+                <button type="button" data-kind="user" class="{% if registration_kind == 'user' %}active{% endif %}">Пользователь</button>
+                <button type="button" data-kind="organization" class="{% if registration_kind != 'user' %}active{% endif %}">Организация</button>
+            </div>
+
+            <section id="user-registration" class="registration-panel {% if registration_kind == 'user' %}active{% endif %}">
+                <form method="post" action="{% url 'schedule_app:auth' %}" id="registerForm">
+                    {% csrf_token %}<input type="hidden" name="form_type" value="register"><input type="hidden" name="registration_kind" value="user">
+                    {% if register_form.non_field_errors %}<ul class="errorlist">{% for error in register_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                    <div class="form-section-title">Основная информация</div>
+                    {% for field in register_form %}
+                    <div class="form-group {% if field.errors %}error{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {% if field.name == 'password1' or field.name == 'password2' %}<div class="password-wrapper">{{ field }}<button type="button" class="toggle-password" data-target="{{ field.id_for_label }}">👁️</button></div>{% else %}{{ field }}{% endif %}
+                        {% if field.name == 'password1' %}<div class="criteria-list"><div>Пароль: минимум 8 символов, заглавная и строчная буква, цифра.</div></div>{% endif %}
+                        {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button class="btn-auth" type="submit">Создать аккаунт</button>
+                </form>
+            </section>
+
+            <section id="organization-registration" class="registration-panel {% if registration_kind != 'user' %}active{% endif %}">
+                <p class="help-text">Заявку подаёт представитель организации. Аккаунт активируется после проверки модератором.</p>
+                <form method="post" action="{% url 'schedule_app:auth' %}" autocomplete="on">
+                    {% csrf_token %}<input type="hidden" name="form_type" value="register"><input type="hidden" name="registration_kind" value="organization">
+                    {% if organization_form.non_field_errors %}<ul class="errorlist">{% for error in organization_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                    <div class="org-grid">
+                    {% for field in organization_form %}
+                        <div class="form-group {% if field.errors %}error{% endif %} {% if field.name == 'organization_name' or field.name == 'contact_name' %}wide{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                            {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                        </div>
+                    {% endfor %}
+                    </div>
+                    <div class="moderation-note">Пароль хранится в виде стойкого хэша. Аккаунт пользователя и организация будут созданы только после одобрения заявки.</div>
+                    <button class="btn-auth" type="submit">Отправить заявку на проверку</button>
+                </form>
+            </section>
+            <hr><p class="switch-link">Уже есть аккаунт? <a href="#login" data-tab-link="login">Войти</a></p>
+        </section>
+    </div>
+</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+(function () {
+    const tabButtons = document.querySelectorAll('.auth-header [data-tab]');
+    const tabPanels = {login: document.getElementById('login-form'), register: document.getElementById('register-form')};
+    function activateTab(name, updateHash) {
+        if (!tabPanels[name]) name = 'login';
+        tabButtons.forEach(button => button.classList.toggle('active', button.dataset.tab === name));
+        Object.entries(tabPanels).forEach(([key, panel]) => panel.classList.toggle('active', key === name));
+        if (updateHash) history.replaceState(null, '', '#' + name);
+    }
+    tabButtons.forEach(button => button.addEventListener('click', () => activateTab(button.dataset.tab, true)));
+    document.querySelectorAll('[data-tab-link]').forEach(link => link.addEventListener('click', event => { event.preventDefault(); activateTab(link.dataset.tabLink, true); }));
+    activateTab(location.hash === '#register' || '{{ active_tab|escapejs }}' === 'register' ? 'register' : 'login', false);
+
+    const kindButtons = document.querySelectorAll('[data-kind]');
+    const kindPanels = {user: document.getElementById('user-registration'), organization: document.getElementById('organization-registration')};
+    function activateKind(kind) {
+        if (!kindPanels[kind]) kind = 'organization';
+        kindButtons.forEach(button => button.classList.toggle('active', button.dataset.kind === kind));
+        Object.entries(kindPanels).forEach(([key, panel]) => panel.classList.toggle('active', key === kind));
+    }
+    kindButtons.forEach(button => button.addEventListener('click', () => activateKind(button.dataset.kind)));
+    activateKind('{{ registration_kind|default:"organization"|escapejs }}');
+
+    if (window.jQuery) {
+        $(function () {
+            const region = $('#id_region'), city = $('#id_city'), school = $('#id_school');
+            if (!region.length || !city.length || !school.length) return;
+            region.select2({placeholder:'Выберите регион', allowClear:true, width:'100%'});
+            city.select2({placeholder:'Сначала выберите регион', allowClear:true, width:'100%'});
+            school.select2({placeholder:'Сначала выберите город', allowClear:true, width:'100%'});
+            $('#id_region').on('change', function () {
+                city.empty().append('<option value="">Загрузка...</option>').prop('disabled', true).trigger('change.select2');
+                school.empty().append('<option value="">Сначала выберите город...</option>').prop('disabled', true).trigger('change.select2');
+                if (!this.value) return;
+                $.getJSON('{% url "schedule_app:get_cities" %}', {region_id:this.value}).done(data => {
+                    city.empty().append('<option value="">Выберите город...</option>');
+                    (data.cities || []).forEach(item => city.append(new Option(item.name, item.id)));
+                    city.prop('disabled', !(data.cities || []).length).trigger('change.select2');
+                }).fail(() => city.empty().append('<option value="">Не удалось загрузить города</option>').prop('disabled', true).trigger('change.select2'));
+            });
+            $('#id_city').on('change', function () {
+                school.empty().append('<option value="">Загрузка...</option>').prop('disabled', true).trigger('change.select2');
+                if (!this.value) return;
+                $.getJSON('{% url "schedule_app:get_schools" %}', {city_id:this.value}).done(data => {
+                    school.empty().append('<option value="">Выберите школу...</option>');
+                    (data.schools || []).forEach(item => {
+                        const label = item.name + (item.main_teacher ? ' (занята)' : ' (свободна)');
+                        school.append(new Option(label, item.id));
+                    });
+                    school.prop('disabled', !(data.schools || []).length).trigger('change.select2');
+                }).fail(() => school.empty().append('<option value="">Не удалось загрузить школы</option>').prop('disabled', true).trigger('change.select2'));
+            });
+        });
+    }
+    document.querySelectorAll('.toggle-password').forEach(button => button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.target);
+        if (input) input.type = input.type === 'password' ? 'text' : 'password';
+    }));
+})();
+</script>
+{% endblock %}

@@ -66,6 +66,11 @@ class School(models.Model):
         """Назначен ли главный учитель."""
         return self.main_teacher_id is not None
 
+    def has_main_teacher(self) -> bool:
+        """Проверяет, назначен ли у школы главный учитель."""
+        return self.main_teacher_id is not None
+
+
     def get_main_teacher_name(self) -> str:
         """Человекочитаемое имя главного учителя или строка-заглушка."""
         if not self.main_teacher:

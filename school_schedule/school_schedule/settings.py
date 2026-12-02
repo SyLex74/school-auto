@@ -191,3 +191,8 @@ SITE_URL = env_str('SITE_URL', 'http://127.0.0.1:8000')
 COMMUNITY_LINK = env_str('COMMUNITY_LINK', '')
 
 BOT_API_KEY = os.environ['BOT_API_KEY']
+
+# CRM field encryption and keyed lookup require stable secrets. Never rotate
+# these values without a data migration and a recoverable backup of the old keys.
+CRM_ENCRYPTION_KEY = os.environ['CRM_ENCRYPTION_KEY']
+CRM_LOOKUP_KEY = os.environ['CRM_LOOKUP_KEY']

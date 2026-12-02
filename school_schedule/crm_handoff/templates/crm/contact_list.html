@@ -1,0 +1,7 @@
+{% extends 'crm/base.html' %}
+{% block crm_title %}Контакты{% endblock %}
+{% block crm_heading %}Контакты{% endblock %}
+{% block crm_content %}
+<div class="crm-card"><div class="crm-head"><p>Контакты вашей организации. Личные данные шифруются при хранении.</p><a class="crm-btn" href="{% url 'schedule_app:crm_contact_new' %}">Добавить контакт</a></div>
+{% if contacts %}<table class="crm-table"><thead><tr><th>Имя</th><th>Компания</th><th>Email</th><th>Телефон</th><th>Ответственный</th><th>Действия</th></tr></thead><tbody>{% for contact in contacts %}<tr><td>{{ contact.name }}</td><td>{{ contact.company|default:'—' }}</td><td>{{ contact.email|default:'—' }}</td><td>{{ contact.phone|default:'—' }}</td><td>{{ contact.owner }}</td><td><div class="crm-actions"><a href="{% url 'schedule_app:crm_contact_edit' contact.id %}">Изменить</a><form method="post" action="{% url 'schedule_app:crm_contact_delete' contact.id %}">{% csrf_token %}<button class="crm-btn crm-danger" type="submit">Удалить</button></form></div></td></tr>{% endfor %}</tbody></table>{% else %}<div class="crm-empty">Контактов пока нет. Добавьте первый контакт.</div>{% endif %}</div>
+{% endblock %}

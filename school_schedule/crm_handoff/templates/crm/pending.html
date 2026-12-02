@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Доступ ожидает проверки{% endblock %}
+{% block content %}<div class="auth-container"><div class="auth-card" style="padding:32px"><h1>Заявка на проверке</h1><p>{% if application %}Заявка организации «{{ application.organization_name }}» ожидает решения модератора.{% else %}Для CRM необходима одобренная организация и активное членство.{% endif %}</p><p>После одобрения войдите с указанными при регистрации данными.</p><a class="btn-auth" href="{% url 'schedule_app:logout' %}">Выйти</a></div></div>{% endblock %}

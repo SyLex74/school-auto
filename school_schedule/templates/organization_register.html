@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Регистрация организации{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<style>
+.application-card { max-width: 720px; margin: 36px auto; padding: 30px; background: #fff; border-radius: 16px; box-shadow: 0 8px 28px rgba(15, 23, 42, .1); }
+.application-card h1 { color: #0a2f44; margin-top: 0; }
+.application-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.application-grid .form-group { margin: 0; }
+.application-note { color: #526274; background: #eff6ff; padding: 14px 16px; border-radius: 10px; margin: 18px 0; }
+.application-submit { margin-top: 22px; }
+@media(max-width:600px) { .application-grid { grid-template-columns: 1fr; } .application-card { margin: 18px; padding: 22px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="application-card">
+    <h1>Регистрация организации</h1>
+    <p>Отправьте заявку на создание организации. Доступ будет открыт после проверки модератором.</p>
+
+    {% if messages %}
+        {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% endif %}
+    {% if form.non_field_errors %}<ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="application-grid">
+            {% for field in form %}
+                <div class="form-group {% if field.errors %}error{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                    {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="application-note">Пароль хранится в базе только в виде стойкого хэша. Контактные данные организации сохраняются для работы системы и доступны модераторам.</div>
+        <button class="btn-auth application-submit" type="submit">Отправить заявку на проверку</button>
+    </form>
+    <p class="switch-link" style="margin-top:18px">Уже есть аккаунт? <a href="{% url 'schedule_app:auth' %}">Войти</a></p>
+</section>
+{% endblock %}
