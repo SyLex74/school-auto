@@ -1,68 +1,232 @@
-# Сервис составления школьного расписания и чат-бот ВКонтакте
+# Школьное расписание и CRM
 
-Программный комплекс для автоматизации составления, редактирования и оперативного распространения школьного расписания. Разработан командой «Неандертальцы» (ЦЦОД «IT-куб» г. Сатка) для конкурса «ИКаР-КОД» (сезон 2026–2027).
+## О проекте
 
-**Актуальная версия:** `v2.4.3`  
-**Площадки внедрения:** МАОУ «СОШ № 5», МАОУ «СОШ № 40» (г. Сатка)
+«Школьное расписание» — веб-приложение на Django для загрузки, хранения и просмотра школьного расписания. Пользователь может работать через браузер, а VK-бот предоставляет ученикам доступ к расписанию и уведомлениям. В проект также входит CRM-модуль для организаций: контакты, сделки, задачи и журнал активности.
 
-## Архитектура и стек
-* **Backend:** Python 3.12, Django 5.0+, PostgreSQL (`psycopg` 3.2)
-* **Импорт таблиц:** `openpyxl` (`.xlsx`), `xlrd` (`.xls`)
-* **Справочники и безопасность:** `django-cities-light`, `django-simple-captcha`, `cryptography`
-* **Чат-бот:** `vk-api` (VK Bot Long Poll), задел под `python-telegram-bot`
-* **Продакшн-сервер:** `gunicorn`, `whitenoise`
+Проект умеет:
 
-## Быстрый запуск (локальная развёртка)
+- регистрировать пользователей и подтверждать электронную почту;
+- сохранять профиль пользователя с регионом, городом и школой;
+- импортировать расписание из Excel и показывать его по дням;
+- сравнивать изменения расписаний и формировать уведомления;
+- обслуживать приватный API для VK-бота;
+- вести CRM-данные организации;
+- шифровать чувствительные поля CRM с помощью Fernet и хранить HMAC-дайджесты для поиска;
+- запускать Django, PostgreSQL, Nginx и VK-бота в Docker Compose.
 
-### 1. Клонирование и установка зависимостей
-```bash
-git clone <ссылка_на_ваш_репозиторий>
-cd <папка_проекта>
-python -m venv venv
-source venv/bin/activate  # для Windows: venv\Scripts\activate
-pip install -r requirements.txt
+## Архитектура
+
+```text
+Браузер ──> Nginx :80/:8080 ──> Django + Gunicorn :8000 ──> PostgreSQL
+                                     ▲
+                                     │ HTTP API
+                                  VK-бот
 ```
 
-### 2. Настройка переменных окружения
-Создайте файл `.env` в корне проекта (по образцу `.env.example`). **Реальные токены и пароли в репозиторий не загружаются.**
+Основные компоненты:
 
-Пример содержимого `.env`:
-```env
+- `school_schedule/` — настройки Django, корневые URL и WSGI-entrypoint.
+- `schedule_app/` — модели, формы, веб-страницы, CRM, API и импорт расписания.
+- `schedule_app/services/import_service.py` — чтение и разбор Excel.
+- `schedule_app/services/schedule_service.py` — сравнение расписаний, cache и уведомления.
+- `bot.py`, `api_client.py` — VK-бот и HTTP-клиент к API сайта.
+- `templates/`, `static/` — HTML-шаблоны, CSS и JavaScript.
+- `docker-compose.yml` — сервисы `db`, `web`, `nginx` и опциональный `bot`.
+
+## Требования
+
+Для запуска контейнеров необходимы:
+
+- Docker Desktop с Docker Compose;
+- PowerShell на Windows или терминал на Linux/macOS;
+- свободные порты `80`, `8000` и `8080`.
+
+Для разработки без контейнеров также потребуются Python 3.11 и PostgreSQL, но рекомендуемый запуск проекта описан ниже через Compose.
+
+## Первый запуск на Windows
+
+Все команды выполняйте из каталога проекта:
+
+```powershell
+cd C:\Users\<ваше-имя>\Desktop\school-auto\school_schedule
+```
+
+### 1. Проверьте и настройте `.env`
+
+Compose и Django читают настройки и секреты из `.env`. Этот файл не следует добавлять в Git или в Docker-образ.
+
+Не коммитьте реальные значения `SECRET_KEY`, `CRM_ENCRYPTION_KEY`, `CRM_LOOKUP_KEY`, `VK_TOKEN`, `BOT_API_KEY`, `EMAIL_HOST_PASSWORD` и `POSTGRES_PASSWORD`. Если секрет уже публиковался, замените его и согласованно обновите все использующие его сервисы.
+
+Обязательные параметры для базы и CRM:
+
+```dotenv
+SECRET_KEY=<случайный-секрет-django>
 DEBUG=True
-SECRET_KEY=your_django_secret_key_here
-ALLOWED_HOSTS=127.0.0.1,localhost
 
-# База данных PostgreSQL
-DB_NAME=school_schedule
-DB_USER=postgres
-DB_PASSWORD=your_db_password
-DB_HOST=127.0.0.1
-DB_PORT=5432
+POSTGRES_DB=school_schedule
+POSTGRES_USER=school_user
+POSTGRES_PASSWORD=<уникальный-пароль-базы>
+POSTGRES_HOST=db
+POSTGRES_PORT=5432
 
-# Интеграция с ботом ВК и внутренним API
-VK_GROUP_TOKEN=your_vk_community_token_here
-SITE_API_URL=http://127.0.0.1:8000
-SITE_API_TOKEN=your_internal_api_token_here
+CRM_ENCRYPTION_KEY=<fernet-ключ>
+CRM_LOOKUP_KEY=<длинный-случайный-ключ-для-hmac>
 ```
 
-### 3. Инициализация базы данных и справочников
-```bash
-python manage.py migrate
-python manage.py cities_light  # загрузка базы регионов и городов (опционально)
-python manage.py createsuperuser
+Для CRM encryption key используйте ключ Fernet, например, сгенерированный локально:
+
+```powershell
+docker compose run --rm --no-deps web python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
-### 4. Запуск сайта и бота
-В первом терминале запустите веб-приложение (для разработки или через `gunicorn` для сервера):
-```bash
-python manage.py runserver
+Сгенерируйте и сохраните `CRM_ENCRYPTION_KEY` до первого сохранения CRM-данных. Не меняйте его после шифрования без процедуры ротации: старые значения перестанут расшифровываться. Аналогично, смена `CRM_LOOKUP_KEY` влияет на поиск зашифрованных полей.
+
+Для VK-функций установите корректные `VK_TOKEN`, `VK_GROUP_ID`, `BOT_API_KEY`, `SITE_URL` и `COMMUNITY_LINK`. Если запускать только сайт, профиль бота включать не нужно. Для регистрации по электронной почте задайте `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_SSL` или `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` и `DEFAULT_FROM_EMAIL`.
+
+### 2. Проверьте Docker Compose
+
+```powershell
+docker compose config --quiet
 ```
 
-Во втором терминале запустите модуль бота ВКонтакте:
-```bash
-python bot.py  # укажите актуальное имя главного файла бота
+Если команда завершается без ошибки, синтаксис Compose корректен. Не публикуйте полный вывод `docker compose config`: он может содержать значения переменных окружения.
+
+### 3. Запустите сайт
+
+```powershell
+docker compose up --pull always -d
 ```
 
-## Тестирование и документация
-* Сценарии приёмочных испытаний и замеры производительности описаны в файле `TESTING_LOG.md` (Приложение 8 паспорта проекта).
-* Для демонстрации без доступа к сети Интернет используется локальный веб-интерфейс редактора (работа бота ВК требует подключения к серверам VK API).
+При первом запуске Compose загрузит базовые образы, соберёт `web` и применит Django-миграции. Сервис `web` при старте выполняет последовательно:
+
+1. `python manage.py migrate --noinput`;
+2. `python manage.py collectstatic --noinput`;
+3. запускает Gunicorn.
+
+Проверьте состояние:
+
+```powershell
+docker compose ps
+```
+
+Откройте сайт:
+
+- через Nginx: `http://localhost` или `http://localhost:8080`;
+- напрямую через Django/Gunicorn: `http://localhost:8000`.
+
+Проверка готовности Django:
+
+```powershell
+Invoke-WebRequest -UseBasicParsing http://localhost/healthz/
+```
+
+Health endpoint проверяет доступность приложения и соединение с PostgreSQL.
+
+### 4. Запустите VK-бота при необходимости
+
+В Compose бот находится в профиле `vk`, поэтому обычный запуск сайта его не включает. Запускайте отдельно:
+
+```powershell
+docker compose --profile vk up --pull always -d bot
+```
+
+Перед запуском проверьте, что в `.env` настроены токен сообщества, идентификатор группы и `BOT_API_KEY`. В `SITE_URL` для обращения из контейнера используйте внутреннее имя сервиса, например `http://web:8000`, а не `localhost`.
+
+## Ежедневная работа
+
+### Запустить или обновить сервисы
+
+```powershell
+docker compose up --pull always -d
+```
+
+С VK-ботом:
+
+```powershell
+docker compose --profile vk up --pull always -d
+```
+
+### Остановить сервисы
+
+```powershell
+docker compose down
+```
+
+Остановка не удаляет именованные volumes, поэтому данные PostgreSQL сохраняются.
+
+### Посмотреть состояние и логи
+
+```powershell
+docker compose ps
+docker compose logs --tail=100 web
+docker compose logs --tail=100 db
+docker compose logs --tail=100 nginx
+```
+
+Для бота:
+
+```powershell
+docker compose --profile vk logs --tail=100 bot
+```
+
+### Пересобрать приложение после изменения зависимостей
+
+```powershell
+docker compose build --no-cache web bot
+docker compose up --pull always -d
+```
+
+Не запускайте `docker compose down -v`, если не собираетесь удалить данные PostgreSQL, статику, media и данные `cities_light`.
+
+## Импорт расписания
+
+Загрузка расписания доступна через страницу загрузки после авторизации. Импортёр расположен в `schedule_app/services/import_service.py` и поддерживает Excel-форматы `.xlsx`, `.xlsm`, `.xltx`, `.xltm`; для старого `.xls` может потребоваться пакет `xlrd`.
+
+Имя загружаемого файла должно содержать день недели, например `понедельник.xlsx` или `tuesday.xls`. Разбор учитывает строки с классами, номера уроков, предметы, кабинеты, групповые уроки и пропуски.
+
+## Проверки проекта
+
+```powershell
+docker compose run --rm --no-deps web python manage.py check
+docker compose run --rm --no-deps web python manage.py test
+docker compose config --quiet
+```
+
+Тесты импортёра находятся в `schedule_app/tests.py`. Добавляйте тесты для новых функций перед выпуском изменений. Перед продакшеном также выполните `python manage.py makemigrations --check` и разберите предупреждения о моделях, для которых отсутствуют миграции.
+
+## Данные и резервное копирование
+
+PostgreSQL хранится в именованном volume `postgres_data`. Чтобы создать SQL-дамп из PowerShell:
+
+```powershell
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > backup.sql
+```
+
+Храните резервные копии отдельно от Docker volume и периодически проверяйте восстановление. Никогда не публикуйте дамп: в базе могут быть персональные и зашифрованные данные.
+
+
+## Полезные команды
+
+```powershell
+# Стек сайта
+docker compose up --pull always -d
+
+# Сайт вместе с VK-ботом
+docker compose --profile vk up --pull always -d
+
+# Состояние контейнеров
+docker compose ps
+
+# Логи Django
+docker compose logs -f web
+
+# Проверка конфигурации Django
+docker compose exec web python manage.py check
+
+# Тесты
+docker compose exec web python manage.py test
+
+# Остановка без удаления данных
+docker compose down
+```
