@@ -199,6 +199,8 @@ class AutoUIManager {
                 payload = { day: this.currentDay, schedule: this.generatedClasses };
             }
             try {
+                const crmSchoolId = document.getElementById('crmSchoolId')?.value;
+                if (crmSchoolId) payload.school_id = crmSchoolId;
                 const response = await fetch('/api/save/', {
                     method: 'POST',
                     headers: {

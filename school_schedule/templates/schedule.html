@@ -15,6 +15,8 @@
         <p class="page-subtitle">Создайте расписание уроков для одного дня</p>
     </div>
 
+    {% if crm_org_mode %}<div class="form-group"><label for="crmSchoolSelect">Школа: {{ selected_school.name }}</label><select id="crmSchoolSelect">{% for school in crm_schools %}<option value="{{ school.id }}" {% if selected_school.id == school.id %}selected{% endif %}>{{ school.name }}</option>{% endfor %}</select></div>{% endif %}
+    <input type="hidden" id="crmSchoolId" value="{{ selected_school.id|default:'' }}">
     <div class="day-selection">
         <h2 class="section-title">1. Выберите день недели</h2>
         <div class="day-buttons">

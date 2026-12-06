@@ -349,11 +349,6 @@
             document.getElementById('digit6')
         ];
         
-        // ПРАВИЛЬНЫЙ КОД из Django
-        const CORRECT_CODE = '{{ expected_code|default:"" }}';
-        
-        console.log('Expected code:', CORRECT_CODE); // Для отладки
-        
         let remainingSeconds = 0;
         let timerInterval = null;
         
@@ -532,13 +527,8 @@
                 return false;
             }
             
-            if (CORRECT_CODE && enteredCode === CORRECT_CODE) {
-                playSuccessAnimation();
-                return true;
-            } else {
-                playErrorAnimation();
-                return false;
-            }
+            playSuccessAnimation();
+            return true;
         }
         
         // Обработка ввода цифры

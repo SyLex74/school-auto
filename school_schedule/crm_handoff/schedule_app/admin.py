@@ -181,7 +181,7 @@ class SubjectAdmin(admin.ModelAdmin):
     search_fields = ('name', 'short_name')
     list_editable = ('short_name', 'is_active')
     ordering = ('name',)
-
+    
 
 
 # ==================== КАБИНЕТЫ ====================
@@ -193,7 +193,7 @@ class ClassroomAdmin(admin.ModelAdmin):
     search_fields = ('number', 'building')
     list_editable = ('room_type', 'building', 'is_active')
     ordering = ('number',)
-
+    
 # ==================== CRM ====================
 
 @admin.register(OrganizationMember)

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Управление ботами{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=20261205-2">
+<style>
+    .bot-admin-page { max-width: 900px; margin: 38px auto 72px; padding: 0 24px; color: #172b3a; }
+    .bot-admin-header { margin-bottom: 24px; }
+    .bot-admin-eyebrow { margin: 0 0 7px; color: #176b87; font-size: .75rem; font-weight: 700; letter-spacing: .1em; }
+    .bot-admin-header h1 { margin: 0 0 8px; font-size: clamp(1.6rem,3vw,2.1rem); font-weight: 650; }
+    .bot-admin-header p { margin: 0; color: #657684; }
+    .bot-admin-card { padding: 24px; border: 1px solid #dce4ea; border-radius: 12px; background: #fff; box-shadow: 0 5px 20px rgba(25,45,60,.05); }
+    .bot-admin-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0; border-bottom: 1px solid #e5ebef; }
+    .bot-admin-row:first-child { padding-top: 4px; }
+    .bot-admin-row:last-of-type { border-bottom: 0; }
+    .bot-admin-name { margin: 0 0 5px; color: #172b3a; font-size: 1rem; font-weight: 650; }
+    .bot-admin-description { margin: 0; color: #657684; font-size: .86rem; }
+    .bot-admin-status { display: inline-block; min-width: 95px; margin-top: 9px; padding: 4px 9px; border: 1px solid #d7e1e7; border-radius: 5px; color: #536b79; font-size: .74rem; font-weight: 650; text-align: center; }
+    .bot-admin-status.is-on { border-color: #b9dac6; background: #f0f7f2; color: #28623f; }
+    .bot-admin-controls { display: flex; flex: 0 0 auto; gap: 8px; }
+    .bot-admin-choice { display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid #cbd7df; border-radius: 7px; color: #355260; font-size: .84rem; cursor: pointer; }
+    .bot-admin-choice:has(input:checked) { border-color: #155d78; background: #eef5f7; color: #155d78; font-weight: 650; }
+    .bot-admin-choice input { accent-color: #155d78; }
+    .bot-admin-actions { display: flex; gap: 10px; margin-top: 22px; }
+    .bot-admin-save, .bot-admin-back { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 9px 16px; border-radius: 7px; font-size: .88rem; font-weight: 650; text-decoration: none; }
+    .bot-admin-save { border: 1px solid #155d78; background: #155d78; color: #fff; cursor: pointer; }
+    .bot-admin-save:hover { background: #104c63; }
+    .bot-admin-back { border: 1px solid #cbd7df; background: #fff; color: #355260; }
+    .bot-admin-message { margin-bottom: 16px; padding: 11px 14px; border: 1px solid #cce2d6; border-radius: 7px; background: #f1f8f4; color: #315f45; }
+    @media(max-width:620px) { .bot-admin-page { margin: 24px auto 48px; padding: 0 16px; } .bot-admin-card { padding: 17px; } .bot-admin-row { align-items: flex-start; flex-direction: column; gap: 12px; } .bot-admin-controls { width: 100%; } .bot-admin-choice { flex: 1; justify-content: center; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="bot-admin-page">
+    <header class="bot-admin-header">
+        <p class="bot-admin-eyebrow">АДМИНИСТРИРОВАНИЕ</p>
+        <h1>Управление ботами</h1>
+        <p>Настройки каждого бота независимы. Изменения применяются к работающим экземплярам автоматически.</p>
+    </header>
+
+    {% if messages %}
+        {% for message in messages %}<div class="bot-admin-message">{{ message }}</div>{% endfor %}
+    {% endif %}
+
+    <form method="post" class="bot-admin-card">
+        {% csrf_token %}
+        {% for bot in bot_statuses %}
+            <section class="bot-admin-row">
+                <div>
+                    <h2 class="bot-admin-name">{{ bot.label }}</h2>
+                    <p class="bot-admin-description">Управляет обработкой сообщений и уведомлениями только этого бота.</p>
+                    <span class="bot-admin-status {% if bot.enabled %}is-on{% endif %}">{% if bot.enabled %}Включён{% else %}Выключен{% endif %}</span>
+                </div>
+                <div class="bot-admin-controls" role="group" aria-label="Состояние {{ bot.label }}">
+                    <label class="bot-admin-choice"><input type="radio" name="{{ bot.key }}_enabled" value="on" {% if bot.enabled %}checked{% endif %}> Включён</label>
+                    <label class="bot-admin-choice"><input type="radio" name="{{ bot.key }}_enabled" value="off" {% if not bot.enabled %}checked{% endif %}> Выключен</label>
+                </div>
+            </section>
+        {% endfor %}
+        <div class="bot-admin-actions">
+            <button class="bot-admin-save" type="submit">Сохранить настройки</button>
+            <a class="bot-admin-back" href="{% url 'schedule_app:profile' %}">К профилю</a>
+        </div>
+    </form>
+</main>
+{% endblock %}

@@ -55,12 +55,53 @@ services:
       - school_net
 
   bot:
+    profiles: ["vk"]
     build:
       context: .
       dockerfile: Dockerfile
     env_file:
       - .env
     command: ["python", "bot.py"]
+    volumes:
+      - .:/app
+      - cities_light_data:/app/data/cities_light
+    depends_on:
+      db:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - school_net
+
+  telegram_bot:
+    profiles: ["telegram"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    command: ["python", "telegram_bot.py"]
+    volumes:
+      - .:/app
+      - cities_light_data:/app/data/cities_light
+    depends_on:
+      db:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - school_net
+
+  max_bot:
+    profiles: ["max"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    command: ["python", "max_bot.py"]
     volumes:
       - .:/app
       - cities_light_data:/app/data/cities_light

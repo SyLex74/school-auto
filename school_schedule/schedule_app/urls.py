@@ -1,5 +1,8 @@
 from django.urls import path
 
+from django.views.generic import RedirectView
+
+from . import crm_views
 from .views import auth, bot_api, pages, schedule
 
 app_name = 'schedule_app'
@@ -11,11 +14,27 @@ urlpatterns = [
     path('schedule/', pages.schedule_view, name='schedule'),
     path('auto/', pages.auto_schedule_view, name='auto_schedule'),
     path('auth/', auth.auth_view, name='auth'),
+    path('organization/register/', RedirectView.as_view(url='/auth/#register', permanent=False), name='organization_register'),
+    path('crm/', crm_views.crm_home, name='crm_home'),
+    path('crm/contacts/', crm_views.contact_list, name='crm_contacts'),
+    path('crm/contacts/new/', crm_views.contact_edit, name='crm_contact_new'),
+    path('crm/contacts/<int:contact_id>/edit/', crm_views.contact_edit, name='crm_contact_edit'),
+    path('crm/contacts/<int:contact_id>/delete/', crm_views.contact_delete, name='crm_contact_delete'),
+    path('crm/tasks/', crm_views.task_list, name='crm_tasks'),
+    path('crm/tasks/new/', crm_views.task_edit, name='crm_task_new'),
+    path('crm/tasks/<int:task_id>/edit/', crm_views.task_edit, name='crm_task_edit'),
+    path('crm/tasks/<int:task_id>/toggle/', crm_views.task_toggle, name='crm_task_toggle'),
+    path('crm/schools/', crm_views.organization_schools, name='crm_schools'),
+    path('crm/members/', crm_views.manage_members, name='crm_members'),
+    path('crm/members/<int:member_id>/remove/', crm_views.member_remove, name='crm_member_remove'),
     path('verify/', auth.verify_email_view, name='verify_email'),
     path('resend-code/', auth.resend_verification_code, name='resend_code'),
     path('logout/', auth.logout_view, name='logout'),
     path('profile/', pages.profile_view, name='profile'),
+    path('bot-management/', pages.bot_management_view, name='bot_management'),
     path('profile/edit/', pages.profile_edit_view, name='profile_edit'),
+    path('profile/edit/password-code/request/', pages.request_password_change_code, name='request_password_change_code'),
+    path('profile/edit/password-code/confirm/', pages.confirm_password_change_code, name='confirm_password_change_code'),
     path('upload/', pages.upload_schedule_view, name='upload_schedule'),
     path('upload/process/', schedule.process_upload, name='process_upload'),
     path('api/save/', schedule.save_schedule, name='save_schedule'),
@@ -23,6 +42,19 @@ urlpatterns = [
     path('api/delete_schedule/<int:schedule_id>/', schedule.delete_schedule, name='delete_schedule'),
     path('api/cities/', schedule.get_cities, name='get_cities'),
     path('api/schools/', schedule.get_schools, name='get_schools'),
+    path('bot-api/status/', bot_api.api_bot_status, name='api_bot_status'),
+    path('bot-api/telegram/status/', bot_api.api_telegram_bot_status, name='api_telegram_bot_status'),
+    path('bot-api/telegram/users/<int:telegram_id>/', bot_api.api_telegram_user, name='api_telegram_user'),
+    path('bot-api/telegram/schedules/by-school/', bot_api.api_telegram_schedules_by_school, name='api_telegram_schedules_by_school'),
+    path('bot-api/telegram/changes/pending/', bot_api.api_telegram_pending_changes, name='api_telegram_pending_changes'),
+    path('bot-api/telegram/subscribers/', bot_api.api_telegram_subscribers, name='api_telegram_subscribers'),
+    path('bot-api/telegram/changes/mark-notified/', bot_api.api_telegram_mark_notified, name='api_telegram_mark_notified'),
+    path('bot-api/max/status/', bot_api.api_max_bot_status, name='api_max_bot_status'),
+    path('bot-api/max/users/<int:max_user_id>/', bot_api.api_max_user, name='api_max_user'),
+    path('bot-api/max/schedules/by-school/', bot_api.api_max_schedules_by_school, name='api_max_schedules_by_school'),
+    path('bot-api/max/changes/pending/', bot_api.api_max_pending_changes, name='api_max_pending_changes'),
+    path('bot-api/max/subscribers/', bot_api.api_max_subscribers, name='api_max_subscribers'),
+    path('bot-api/max/changes/mark-notified/', bot_api.api_max_mark_notified, name='api_max_mark_notified'),
     path('bot-api/regions/', bot_api.api_regions, name='api_regions'),
     path('bot-api/cities/', bot_api.api_cities, name='api_cities'),
     path('bot-api/schools/', bot_api.api_schools, name='api_schools'),

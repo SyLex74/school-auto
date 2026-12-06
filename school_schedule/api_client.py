@@ -37,6 +37,9 @@ class SiteApi:
 
         return data
 
+    def bot_enabled(self):
+        return bool(self._request('GET', '/status/').get('enabled', False))
+
     # ---------- справочники ----------
 
     def search_regions(self, q, limit=50):

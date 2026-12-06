@@ -1,9 +1,7 @@
 from django import forms
 from django.contrib.auth.models import User
-from django.utils import timezone
-
 from .crypto_fields import lookup_digest
-from .models import Contact, Deal, Organization, OrganizationApplication, OrganizationMember, Task
+from .models import Contact, Organization, OrganizationApplication, OrganizationMember, School, Task
 
 
 class OrganizationApplicationForm(forms.ModelForm):
@@ -73,6 +71,7 @@ class ContactForm(forms.ModelForm):
     def __init__(self, *args, organization, **kwargs):
         super().__init__(*args, **kwargs)
         self.organization = organization
+        self.fields['company'].required = False
 
     def save(self, commit=True, owner=None):
         contact = super().save(commit=False)
@@ -84,31 +83,10 @@ class ContactForm(forms.ModelForm):
         return contact
 
 
-class DealForm(forms.ModelForm):
-    class Meta:
-        model = Deal
-        fields = ('title', 'contact', 'amount', 'status', 'expected_close', 'notes')
-        widgets = {'expected_close': forms.DateInput(attrs={'type': 'date'}), 'notes': forms.Textarea(attrs={'rows': 3})}
-
-    def __init__(self, *args, organization, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.organization = organization
-        self.fields['contact'].queryset = Contact.objects.filter(organization=organization)
-
-    def save(self, commit=True, owner=None):
-        deal = super().save(commit=False)
-        if not deal.pk:
-            deal.organization = self.organization
-            deal.owner = owner
-        if commit:
-            deal.save()
-        return deal
-
-
 class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
-        fields = ('title', 'description', 'due_at', 'status', 'assigned_to', 'deal')
+        fields = ('title', 'description', 'due_at', 'status', 'assigned_to', 'school')
         widgets = {'due_at': forms.DateTimeInput(attrs={'type': 'datetime-local'}), 'description': forms.Textarea(attrs={'rows': 3})}
 
     def __init__(self, *args, organization, **kwargs):
@@ -116,7 +94,7 @@ class TaskForm(forms.ModelForm):
         self.organization = organization
         members = OrganizationMember.objects.filter(organization=organization, is_active=True).select_related('user')
         self.fields['assigned_to'].queryset = User.objects.filter(organization_memberships__in=members)
-        self.fields['deal'].queryset = Deal.objects.filter(organization=organization)
+        self.fields['school'].queryset = School.objects.filter(organizations=organization)
 
     def save(self, commit=True, actor=None):
         task = super().save(commit=False)

@@ -62,9 +62,15 @@ class RegistrationForm(UserCreationForm):
     )
     school = SchoolChoiceField(
         queryset=School.objects.none(),
-        required=True,
-        label='Школа',
+        required=False,
+        label='Существующая школа',
         widget=forms.Select(attrs={'class': 'school-select'}),
+    )
+    school_name = forms.CharField(
+        max_length=200,
+        required=False,
+        label='Название школы',
+        widget=forms.TextInput(attrs={'placeholder': 'Например, Средняя школа № 1'}),
     )
     position = forms.CharField(
         max_length=100,
@@ -89,22 +95,25 @@ class RegistrationForm(UserCreationForm):
             country__code2='RU'
         ).order_by('name')
 
-        if 'region' in self.data:
-            try:
+        region_id = self.data.get('region') or self.initial.get('region')
+        city_id = self.data.get('city') or self.initial.get('city')
+
+        try:
+            if region_id:
                 self.fields['city'].queryset = City.objects.filter(
-                    region_id=int(self.data.get('region')),
+                    region_id=int(region_id),
                     country__code2='RU',
                 ).order_by('name')
-            except (ValueError, TypeError):
-                pass
+        except (ValueError, TypeError):
+            pass
 
-        if 'city' in self.data:
-            try:
+        try:
+            if city_id:
                 self.fields['school'].queryset = School.objects.filter(
-                    city_id=int(self.data.get('city'))
+                    city_id=int(city_id)
                 ).order_by('name')
-            except (ValueError, TypeError):
-                pass
+        except (ValueError, TypeError):
+            pass
 
     def clean_username(self):
         username = self.cleaned_data.get('username')
@@ -142,17 +151,39 @@ class RegistrationForm(UserCreationForm):
             raise forms.ValidationError('Пароль должен содержать хотя бы одну строчную букву')
         return password
 
-    def clean_school(self):
-        school = self.cleaned_data.get('school')
-        if not school:
-            return None
-        if school.has_main_teacher():
-            raise forms.ValidationError(
-                f'Эта школа уже занята пользователем '
-                f'"{school.get_main_teacher_name()}". '
-                f'Пожалуйста, выберите другую школу.'
+    def clean(self):
+        cleaned_data = super().clean()
+        school = cleaned_data.get('school')
+        school_name = (cleaned_data.get('school_name') or '').strip()
+        city = cleaned_data.get('city')
+
+        if not school and not school_name:
+            self.add_error('school_name', 'Выберите школу из списка или укажите её название.')
+        if school and school_name:
+            self.add_error('school_name', 'Выберите школу или укажите новую, но не оба варианта.')
+        if school and school.has_main_teacher():
+            self.add_error(
+                'school',
+                f'Эта школа уже занята пользователем "{school.get_main_teacher_name()}".',
             )
-        return school
+        if school and city and school.city_id != city.id:
+            self.add_error('school', 'Выбранная школа не относится к указанному городу.')
+
+        if school_name and city:
+            existing_school = School.objects.filter(
+                city=city,
+                name__iexact=school_name,
+            ).first()
+            if existing_school:
+                if existing_school.has_main_teacher():
+                    self.add_error(
+                        'school_name',
+                        f'Эта школа уже занята пользователем "{existing_school.get_main_teacher_name()}".',
+                    )
+                else:
+                    cleaned_data['school'] = existing_school
+                    cleaned_data['school_name'] = ''
+        return cleaned_data
 
     def get_registration_data(self):
         return {
@@ -163,6 +194,7 @@ class RegistrationForm(UserCreationForm):
             'region_id': self.cleaned_data['region'].id if self.cleaned_data.get('region') else None,
             'city_id': self.cleaned_data['city'].id if self.cleaned_data.get('city') else None,
             'school_id': self.cleaned_data['school'].id if self.cleaned_data.get('school') else None,
+            'school_name': self.cleaned_data.get('school_name', '').strip(),
             'position': self.cleaned_data.get('position', ''),
         }
 

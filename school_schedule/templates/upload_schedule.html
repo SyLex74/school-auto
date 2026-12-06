@@ -15,6 +15,8 @@
             <p>Импорт из Excel .xlsx или .xls</p>
         </div>
         <div class="upload-body">
+            {% if crm_error %}<div class="message error">{{ crm_error }}</div>{% endif %}
+            {% if crm_org_mode %}<div class="form-group"><label for="crmSchoolSelect">Школа организации</label><select id="crmSchoolSelect" required>{% for school in crm_schools %}<option value="{{ school.id }}">{{ school.name }} — {{ school.city.name }}</option>{% endfor %}</select></div>{% endif %}
             <div id="dropZone" class="drop-zone">
                 <div class="drop-zone-icon">📂</div>
                 <div class="drop-zone-title">Перетащите файл сюда или нажмите для выбора</div>
@@ -90,6 +92,8 @@
         if (!selectedFile) return;
         const formData = new FormData();
         formData.append('excel_file', selectedFile);
+        const crmSchoolSelect = document.getElementById('crmSchoolSelect');
+        if (crmSchoolSelect) formData.append('school_id', crmSchoolSelect.value);
         uploadBtn.disabled = true;
         uploadBtn.textContent = 'Загрузка...';
         try {

@@ -7,207 +7,59 @@
 <link rel="stylesheet" href="{% static 'css/profile.css' %}">
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
-    .edit-wrapper {
-        max-width: 800px;
-        margin: 40px auto;
-        padding: 0 20px;
-    }
-    
-    .edit-card {
-        background: white;
-        border-radius: 32px;
-        box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
-        overflow: hidden;
-    }
-    
-    .edit-header {
-        background: linear-gradient(135deg, #0a2f44 0%, #166a8f 100%);
-        padding: 35px;
-        color: white;
-        text-align: center;
-    }
-    
-    .edit-header h1 {
-        font-size: 1.8rem;
-        margin: 0 0 8px;
-        font-weight: 700;
-    }
-    
-    .edit-header p {
-        opacity: 0.85;
-        margin: 0;
-    }
-    
-    .edit-body {
-        padding: 35px;
-    }
-    
-    .form-section {
-        margin-bottom: 30px;
-    }
-    
-    .form-section-title {
-        font-size: 1.1rem;
-        font-weight: 600;
-        color: #0a2f44;
-        margin-bottom: 20px;
-        padding-bottom: 10px;
-        border-bottom: 2px solid #eef2f6;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    
-    .form-group {
-        margin-bottom: 20px;
-    }
-    
-    .form-group label {
-        font-weight: 500;
-        color: #1f3e53;
-        margin-bottom: 8px;
-        display: block;
-        font-size: 0.9rem;
-    }
-    
-    .form-group input,
-    .form-group select {
-        width: 100%;
-        padding: 12px 16px;
-        border: 2px solid #e2edf7;
-        border-radius: 12px;
-        font-size: 1rem;
-        transition: all 0.2s;
-        background: #fefefe;
-        box-sizing: border-box;
-    }
-    
-    .form-group input:focus,
-    .form-group select:focus {
-        border-color: #166a8f;
-        box-shadow: 0 0 0 3px rgba(22, 106, 143, 0.1);
-        outline: none;
-    }
-    
-    .form-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 15px;
-    }
-    
-    .help-text {
-        font-size: 0.75rem;
-        color: #64748b;
-        margin-top: 5px;
-    }
-    
-    .password-requirements {
-        background: #f8fafc;
-        border-radius: 12px;
-        padding: 12px 16px;
-        margin-top: 10px;
-        font-size: 0.75rem;
-    }
-    
-    .password-requirements ul {
-        margin: 5px 0 0 20px;
-        color: #64748b;
-    }
-    
-    .errorlist {
-        color: #dc2626;
-        font-size: 0.8rem;
-        margin-top: 5px;
-        list-style: none;
-        padding-left: 0;
-    }
-    
-    .btn-save {
-        background: linear-gradient(135deg, #0a2f44 0%, #166a8f 100%);
-        color: white;
-        border: none;
-        padding: 14px 28px;
-        border-radius: 40px;
-        font-weight: 600;
-        font-size: 1rem;
-        cursor: pointer;
-        transition: all 0.2s;
-        width: 100%;
-        margin-top: 10px;
-    }
-    
-    .btn-save:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(10, 47, 68, 0.3);
-    }
-    
-    .btn-cancel {
-        background: #f0f4fa;
-        color: #2a5779;
-        width: 100%;
-        display: block;
-        text-align: center;
-        padding: 12px;
-        border-radius: 40px;
-        text-decoration: none;
-        font-weight: 500;
-        margin-top: 15px;
-        transition: all 0.2s;
-    }
-    
-    .btn-cancel:hover {
-        background: #e3ecf5;
-    }
-    
-    .success-message {
-        background: #10b981;
-        color: white;
-        padding: 12px 20px;
-        border-radius: 12px;
-        margin-bottom: 20px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    
-    /* Select2 стили */
-    .select2-container .select2-selection--single {
-        height: 50px !important;
-        padding: 8px !important;
-        border: 2px solid #e2edf7 !important;
-        border-radius: 12px !important;
-        background: #fefefe !important;
-    }
-    .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 46px !important;
-    }
-    .select2-dropdown {
-        border: 2px solid #e2edf7 !important;
-        border-radius: 12px !important;
-    }
-    .select2-search__field {
-        padding: 10px 12px !important;
-        border: 2px solid #e2edf7 !important;
-        border-radius: 8px !important;
-    }
-    .select2-results__option--highlighted {
-        background: #0a2f44 !important;
-    }
-    
+    .edit-wrapper { max-width: 920px; margin: 36px auto 72px; padding: 0 28px; color: #172b3a; }
+    .edit-card { overflow: hidden; border: 1px solid #e2e8ed; border-radius: 14px; background: #fff; box-shadow: 0 8px 26px rgba(25,45,60,.06); }
+    .edit-header { padding: 30px 34px 25px; border-bottom: 1px solid #dce4ea; background: #fff; color: #172b3a; text-align: left; }
+    .edit-header h1 { margin: 0 0 7px; color: #172b3a; font-size: clamp(1.5rem,3vw,2rem); font-weight: 650; letter-spacing: -.02em; }
+    .edit-header p { margin: 0; color: #657684; opacity: 1; font-size: .95rem; }
+    .edit-body { padding: 30px 34px 34px; }
+    .form-section { margin-bottom: 27px; padding: 0 0 24px; border-bottom: 1px solid #e5ebef; }
+    .form-section:last-of-type { border-bottom: 0; }
+    .form-section-title { display: block; margin-bottom: 18px; padding-bottom: 0; border: 0; color: #172b3a; font-size: 1.05rem; font-weight: 650; }
+    .form-group { margin-bottom: 17px; }
+    .form-group label { display: block; margin-bottom: 7px; color: #405665; font-size: .84rem; font-weight: 600; }
+    .form-group input, .form-group select { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #cbd7df; border-radius: 7px; background: #fff; color: #172b3a; font-size: .94rem; transition: border-color .16s, box-shadow .16s; }
+    .form-group input:focus, .form-group select:focus { border-color: #176b87; box-shadow: 0 0 0 3px rgba(23,107,135,.12); outline: 0; }
+    .form-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+    .help-text { margin-top: 6px; color: #657684; font-size: .78rem; }
+    .password-requirements { margin-top: 9px; padding: 13px 15px; border: 1px solid #dce4ea; border-radius: 8px; background: #f5f8fa; color: #405665; font-size: .82rem; }
+    .password-requirements ul { margin: 7px 0 0 18px; padding: 0; color: #657684; line-height: 1.65; }
+    .errorlist { margin: 6px 0 0; padding: 0; color: #a44242; font-size: .8rem; list-style: none; }
+    .btn-save, .btn-cancel { display: flex; box-sizing: border-box; width: 100%; min-height: 44px; align-items: center; justify-content: center; border-radius: 7px; font-size: .9rem; font-weight: 650; text-decoration: none; transition: background .16s,border-color .16s; }
+    .btn-save { margin-top: 6px; border: 1px solid #155d78; background: #155d78; color: #fff; cursor: pointer; }
+    .btn-save:hover { border-color: #104c63; background: #104c63; box-shadow: none; transform: none; }
+    .btn-cancel { margin-top: 10px; border: 1px solid #cbd7df; background: #fff; color: #355260; }
+    .btn-cancel:hover { border-color: #aebdc7; background: #f2f6f8; }
+    .success-message { display: block; margin-bottom: 18px; padding: 12px 15px; border: 1px solid #cce2d6; border-radius: 7px; background: #f1f8f4; color: #315f45; }
+    .btn-request-code { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; margin-top: 12px; padding: 9px 16px; border: 1px solid #155d78; border-radius: 7px; background: #fff; color: #155d78; font-size: .88rem; font-weight: 650; cursor: pointer; }
+    .btn-request-code:hover { background: #f0f6f8; }
+    .btn-request-code:disabled, .btn-save:disabled { cursor: wait; opacity: .65; }
+    .password-code-modal { position: fixed; z-index: 9999; inset: 0; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(20,36,48,.48); }
+    .password-code-modal.is-open { display: flex; }
+    .password-code-dialog { position: relative; box-sizing: border-box; width: min(100%, 460px); padding: 30px; border: 1px solid #dce4ea; border-radius: 14px; background: #fff; box-shadow: 0 18px 60px rgba(18,34,45,.22); }
+    .password-code-dialog .profile-eyebrow { margin: 0 0 7px; color: #176b87; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
+    .password-code-dialog h2 { margin: 0 28px 9px 0; color: #172b3a; font-size: 1.25rem; }
+    .password-code-dialog label { display: block; margin: 20px 0 7px; color: #405665; font-size: .84rem; font-weight: 600; }
+    .password-code-dialog input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #cbd7df; border-radius: 7px; color: #172b3a; font-size: 1.2rem; letter-spacing: .2em; text-align: center; }
+    .password-code-dialog input:focus { border-color: #176b87; box-shadow: 0 0 0 3px rgba(23,107,135,.12); outline: 0; }
+    .password-code-close { position: absolute; top: 12px; right: 14px; width: 34px; height: 34px; border: 0; border-radius: 6px; background: transparent; color: #657684; font-size: 1.35rem; cursor: pointer; }
+    .password-code-close:hover { background: #f0f4f6; color: #172b3a; }
+    .password-code-error { min-height: 1.25em; margin: 8px 0 0; color: #a44242; font-size: .82rem; }
+    .password-code-dialog .btn-save { margin-top: 4px; }
+    .password-email-note { margin: -5px 0 18px; font-size: .82rem; }
+    @media (max-width: 480px) { .password-code-dialog { padding: 24px 20px; } }
+    .select2-container { width: 100% !important; }
+    .select2-container .select2-selection--single { height: 44px !important; padding: 6px 9px !important; border: 1px solid #cbd7df !important; border-radius: 7px !important; background: #fff !important; }
+    .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 30px !important; color: #172b3a !important; }
+    .select2-container--default .select2-selection--single .select2-selection__arrow { height: 42px !important; }
+    .select2-dropdown { border: 1px solid #cbd7df !important; border-radius: 7px !important; }
+    .select2-search__field { padding: 8px 10px !important; border: 1px solid #cbd7df !important; border-radius: 5px !important; }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] { background: #155d78 !important; }
     @media (max-width: 640px) {
-        .edit-body {
-            padding: 25px 20px;
-        }
-        .form-row {
-            grid-template-columns: 1fr;
-            gap: 0;
-        }
-        .edit-header h1 {
-            font-size: 1.4rem;
-        }
-        .edit-header {
-            padding: 25px;
-        }
+        .edit-wrapper { margin: 22px auto 48px; padding: 0 16px; }
+        .edit-header { padding: 23px 21px 19px; }
+        .edit-body { padding: 23px 21px 25px; }
+        .form-row { grid-template-columns: 1fr; gap: 0; }
     }
 </style>
 {% endblock %}
@@ -216,13 +68,13 @@
 <div class="edit-wrapper">
     <div class="edit-card">
         <div class="edit-header">
-            <h1>⚙️ Настройки аккаунта</h1>
+            <h1> Настройки аккаунта</h1>
             <p>Управляйте личными данными и безопасностью</p>
         </div>
         <div class="edit-body">
             {% if messages %}
                 {% for message in messages %}
-                    <div class="success-message">✓ {{ message }}</div>
+                    <div class="success-message"> {{ message }}</div>
                 {% endfor %}
             {% endif %}
             
@@ -231,7 +83,7 @@
                 
                 <!-- Личная информация -->
                 <div class="form-section">
-                    <div class="form-section-title"><span>👤</span> Личная информация</div>
+                    <div class="form-section-title">Личная информация</div>
                     <div class="form-row">
                         <div class="form-group">
                             <label>Имя</label>
@@ -254,7 +106,7 @@
                 
                 <!-- Место работы -->
                 <div class="form-section">
-                    <div class="form-section-title"><span>🏫</span> Место работы</div>
+                    <div class="form-section-title">Место работы</div>
                     
                     <div class="form-group">
                         <label>Регион (область/край/республика)</label>
@@ -299,25 +151,26 @@
                     </div>
                 </div>
                 
-                <!-- Смена пароля -->
+                <!-- Смена пароля: подтверждение по email -->
                 <div class="form-section">
-                    <div class="form-section-title"><span>🔒</span> Смена пароля</div>
+                    <div class="form-section-title">Смена пароля</div>
+                    <p class="help-text password-email-note">Код подтверждения будет отправлен на <strong>{{ password_change_email|default:"электронную почту аккаунта" }}</strong>.</p>
                     <div class="form-group">
-                        <label>Текущий пароль</label>
+                        <label for="old_password">Текущий пароль</label>
                         <input type="password" name="old_password" id="old_password" autocomplete="current-password" placeholder="Введите текущий пароль">
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Новый пароль</label>
+                            <label for="new_password1">Новый пароль</label>
                             <input type="password" name="new_password1" id="new_password1" autocomplete="new-password" placeholder="Введите новый пароль">
                         </div>
                         <div class="form-group">
-                            <label>Подтверждение пароля</label>
+                            <label for="new_password2">Подтверждение нового пароля</label>
                             <input type="password" name="new_password2" id="new_password2" autocomplete="new-password" placeholder="Повторите новый пароль">
                         </div>
                     </div>
                     <div class="password-requirements">
-                        <strong>🔐 Требования к паролю:</strong>
+                        <strong>Требования к паролю</strong>
                         <ul>
                             <li>Минимум 8 символов</li>
                             <li>Хотя бы одна заглавная буква (A-Z)</li>
@@ -325,16 +178,30 @@
                             <li>Хотя бы одна цифра (0-9)</li>
                         </ul>
                     </div>
+                    <button type="button" class="btn-request-code" id="requestPasswordCode">Запросить код подтверждения</button>
                 </div>
                 
                 {% if password_error %}
                     <div class="errorlist">{{ password_error }}</div>
                 {% endif %}
                 
-                <button type="submit" class="btn-save">💾 Сохранить изменения</button>
+                <button type="submit" class="btn-save">Сохранить изменения</button>
                 <a href="{% url 'schedule_app:profile' %}" class="btn-cancel">← Вернуться в профиль</a>
             </form>
         </div>
+    </div>
+</div>
+
+<div class="password-code-modal" id="passwordCodeModal" aria-hidden="true">
+    <div class="password-code-dialog" role="dialog" aria-modal="true" aria-labelledby="passwordCodeTitle">
+        <button type="button" class="password-code-close" id="closePasswordCodeModal" aria-label="Закрыть">×</button>
+        <p class="profile-eyebrow">ПОДТВЕРЖДЕНИЕ СМЕНЫ ПАРОЛЯ</p>
+        <h2 id="passwordCodeTitle">Введите код из письма</h2>
+        <p class="help-text">Отправили шестизначный код на <strong>{{ password_change_email }}</strong>.</p>
+        <label for="passwordEmailCode">Код подтверждения</label>
+        <input id="passwordEmailCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000">
+        <p class="password-code-error" id="passwordCodeError" role="alert" aria-live="polite"></p>
+        <button type="button" class="btn-save" id="confirmPasswordCode">Подтвердить смену пароля</button>
     </div>
 </div>
 
@@ -460,33 +327,91 @@
         const newPass = document.getElementById('new_password1')?.value;
         const confirmPass = document.getElementById('new_password2')?.value;
         
-        if (newPass || confirmPass) {
-            if (newPass !== confirmPass) {
-                e.preventDefault();
-                alert('❌ Пароли не совпадают');
-                return;
-            }
-            if (newPass.length < 8) {
-                e.preventDefault();
-                alert('❌ Пароль должен содержать минимум 8 символов');
-                return;
-            }
-            if (!/[A-Z]/.test(newPass)) {
-                e.preventDefault();
-                alert('❌ Пароль должен содержать хотя бы одну заглавную букву (A-Z)');
-                return;
-            }
-            if (!/[a-z]/.test(newPass)) {
-                e.preventDefault();
-                alert('❌ Пароль должен содержать хотя бы одну строчную букву (a-z)');
-                return;
-            }
-            if (!/\d/.test(newPass)) {
-                e.preventDefault();
-                alert('❌ Пароль должен содержать хотя бы одну цифру (0-9)');
-                return;
-            }
+        if (newPass || confirmPass || document.getElementById('old_password')?.value) {
+            e.preventDefault();
+            alert('Для смены пароля запросите код и подтвердите его из письма.');
+            return;
         }
+
+
     });
+
+    (function() {
+        const modal = document.getElementById('passwordCodeModal');
+        const requestButton = document.getElementById('requestPasswordCode');
+        const confirmButton = document.getElementById('confirmPasswordCode');
+        const closeButton = document.getElementById('closePasswordCodeModal');
+        const codeInput = document.getElementById('passwordEmailCode');
+        const errorBox = document.getElementById('passwordCodeError');
+        const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+        const requestUrl = "{% url 'schedule_app:request_password_change_code' %}";
+        const confirmUrl = "{% url 'schedule_app:confirm_password_change_code' %}";
+
+        function showError(message) { errorBox.textContent = message || ''; }
+        function openModal() {
+            showError('');
+            codeInput.value = '';
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            setTimeout(() => codeInput.focus(), 30);
+        }
+        function closeModal() {
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+        async function postJson(url, payload) {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest'},
+                body: JSON.stringify(payload),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.ok) throw new Error(result.error || 'Запрос не выполнен.');
+            return result;
+        }
+
+        requestButton?.addEventListener('click', async function() {
+            showError('');
+            requestButton.disabled = true;
+            requestButton.textContent = 'Отправка кода…';
+            try {
+                await postJson(requestUrl, {
+                    current_password: document.getElementById('old_password').value,
+                    new_password1: document.getElementById('new_password1').value,
+                    new_password2: document.getElementById('new_password2').value,
+                });
+                openModal();
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                requestButton.disabled = false;
+                requestButton.textContent = 'Запросить код подтверждения';
+            }
+        });
+
+        confirmButton?.addEventListener('click', async function() {
+            showError('');
+            confirmButton.disabled = true;
+            confirmButton.textContent = 'Проверка кода…';
+            try {
+                await postJson(confirmUrl, {code: codeInput.value.trim()});
+                closeModal();
+                window.location.href = "{% url 'schedule_app:profile' %}";
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                confirmButton.disabled = false;
+                confirmButton.textContent = 'Подтвердить смену пароля';
+            }
+        });
+        closeButton?.addEventListener('click', closeModal);
+        modal?.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+        });
+        codeInput?.addEventListener('input', () => {
+            codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
+        });
+    })();
 </script>
 {% endblock %}

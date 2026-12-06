@@ -1,0 +1,7 @@
+{% extends 'crm/base.html' %}
+{% block crm_title %}Школы организации{% endblock %}
+{% block crm_heading %}Школы организации{% endblock %}
+{% block crm_content %}
+<div class="crm-card"><p>Для управления расписанием организация должна быть связана с соответствующими записями школ. Связи редактируются модератором в админке проекта.</p>
+{% if schools %}{% if select_for_schedule %}<div class="crm-nav">{% for school in schools %}<a href="{% url 'schedule_app:schedule' %}?school_id={{ school.id }}">Открыть {{ school.name }}</a><a class="secondary" href="{% url 'schedule_app:auto_schedule' %}?school_id={{ school.id }}">Автогенерация {{ school.name }}</a><a class="secondary" href="{% url 'schedule_app:upload_schedule' %}?school_id={{ school.id }}">Загрузка {{ school.name }}</a>{% endfor %}</div>{% endif %}<table class="crm-table"><thead><tr><th>Школа</th><th>Город</th><th>Регион</th></tr></thead><tbody>{% for school in schools %}<tr><td>{{ school.name }}</td><td>{{ school.city.name }}</td><td>{{ school.city.region.name|default:'—' }}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="crm-empty">К организации ещё не привязаны школы. Попросите модератора назначить школы.</div>{% endif %}</div>
+{% endblock %}

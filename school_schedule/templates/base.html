@@ -126,6 +126,8 @@
                     <a href="{% url 'schedule_app:index' %}" class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">Главная</a>
                     <a href="{% url 'schedule_app:choice' %}" class="nav-link {% if request.resolver_match.url_name == 'choice' %}active{% endif %}">Создать расписание</a>
                     {% if user.is_authenticated %}
+                        {% if crm_has_access %}<a href="{% url 'schedule_app:crm_home' %}" class="nav-link {% if request.resolver_match.url_name|slice:':4' == 'crm_' %}active{% endif %}">CRM</a>{% endif %}
+                        {% if user.is_staff %}<a href="{% url 'schedule_app:bot_management' %}" class="nav-link {% if request.resolver_match.url_name == 'bot_management' %}active{% endif %}">Управление ботами</a>{% endif %}
                         <a href="{% url 'schedule_app:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">Профиль</a>
                         <a href="{% url 'schedule_app:logout' %}" class="nav-link">Выйти</a>
                     {% else %}

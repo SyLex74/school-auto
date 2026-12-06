@@ -117,6 +117,8 @@ class UIManager {
             day: this.currentDay,
             schedule: this.classManager.classes
         };
+        const crmSchoolId = document.getElementById('crmSchoolId')?.value;
+        if (crmSchoolId) payload.school_id = crmSchoolId;
 
         try {
             const response = await fetch('/api/save/', {
@@ -145,7 +147,9 @@ class UIManager {
     async loadFromServer() {
         if (!this.currentDay) return;
         try {
-            const response = await fetch(`/api/load/${this.currentDay}/`);
+            const crmSchoolId = document.getElementById('crmSchoolId')?.value;
+            const query = crmSchoolId ? `?school_id=${encodeURIComponent(crmSchoolId)}` : '';
+            const response = await fetch(`/api/load/${this.currentDay}/${query}`);
             const data = await response.json();
             if (data.schedule && Array.isArray(data.schedule)) {
                 this.classManager.classes = data.schedule;

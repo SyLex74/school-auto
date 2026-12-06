@@ -1,0 +1,15 @@
+{% extends 'crm/base.html' %}
+{% block crm_title %}Сотрудники{% endblock %}
+{% block crm_heading %}Сотрудники организации{% endblock %}
+{% block crm_content %}
+<div class="crm-card">
+  <p>Владелец и администратор могут добавлять сотрудников. Роли задают разрешённые действия CRM и расписания.</p>
+  <form method="post" class="crm-filters">{% csrf_token %}
+    <label>Логин существующего пользователя <input name="username" required autocomplete="username"></label>
+    <label>Роль <select name="role"><option value="admin">Администратор</option><option value="manager">Менеджер</option></select></label>
+    <button class="crm-btn" type="submit">Добавить участника</button>
+  </form>
+  {% if messages %}{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}{% endif %}
+  {% if members %}<table class="crm-table"><thead><tr><th>Пользователь</th><th>Роль</th><th>Состояние</th><th>Доступ</th></tr></thead><tbody>{% for member in members %}<tr><td>{{ member.user.get_full_name|default:member.user.username }}</td><td>{{ member.get_role_display }}</td><td>{% if member.is_active %}Активен{% else %}Отключён{% endif %}</td><td>{% if member.is_active and member.role != 'owner' and member.user_id != request.user.id %}<form method="post" action="{% url 'schedule_app:crm_member_remove' member.id %}">{% csrf_token %}<button class="crm-btn crm-danger" type="submit">Отключить</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="crm-empty">Участников нет.</div>{% endif %}
+</div>
+{% endblock %}

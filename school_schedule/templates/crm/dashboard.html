@@ -4,13 +4,11 @@
 {% block crm_content %}
 <div class="crm-stats">
   <div class="crm-card crm-stat"><span>Контакты</span><strong>{{ contact_count }}</strong><a href="{% url 'schedule_app:crm_contacts' %}">Открыть</a></div>
-  <div class="crm-card crm-stat"><span>Активные сделки</span><strong>{{ open_deals }}</strong><a href="{% url 'schedule_app:crm_deals' %}">Открыть</a></div>
-  <div class="crm-card crm-stat"><span>Сумма в работе</span><strong>{{ pipeline_value|floatformat:2 }}</strong></div>
+  <div class="crm-card crm-stat"><span>Школы организации</span><strong>{{ schools.count }}</strong></div>
   <div class="crm-card crm-stat"><span>Открытые задачи</span><strong>{{ open_tasks }}</strong><a href="{% url 'schedule_app:crm_tasks' %}">Открыть</a></div>
 </div>
 <div class="crm-card" style="margin-top:18px">
   <h2>Последние действия</h2>
-  {% if recent_activity %}<ul class="activity-list">{% for item in recent_activity %}<li><strong>{{ item.summary }}</strong><br><small>{{ item.actor|default:'Система' }} · {{ item.created_at|date:'d.m.Y H:i' }}</small></li>{% endfor %}</ul>{% else %}<div class="crm-empty">Здесь появятся изменения контактов, сделок и задач.</div>{% endif %}
+  {% if recent_activity %}<ul class="activity-list">{% for item in recent_activity %}<li><strong>{{ item.summary }}</strong><br><small>{{ item.actor|default:'Система' }} · {{ item.created_at|date:'d.m.Y H:i' }}</small></li>{% endfor %}</ul>{% else %}<div class="crm-empty">Здесь появятся контакты, задачи и действия со школьным расписанием.</div>{% endif %}
 </div>
-<div class="crm-card" style="margin-top:18px"><h2>Сделки по этапам</h2>{% if deals_by_stage %}<ul>{% for item in deals_by_stage %}<li>{{ item.status }}: {{ item.total }}</li>{% endfor %}</ul>{% else %}<div class="crm-empty">Пока нет сделок.</div>{% endif %}</div>
 {% endblock %}

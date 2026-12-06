@@ -30,6 +30,8 @@ COMMUNITY_LINK = os.environ.get('COMMUNITY_LINK', '')
 
 PAGE_SIZE = 8
 NOTIFY_INTERVAL = 120
+BOT_CONTROL_POLL_INTERVAL = 5
+
 
 api = SiteApi(SITE_URL, BOT_API_KEY)
 
@@ -940,13 +942,37 @@ def _process_number_choice(vk, user_id, action, num, state):
 
 # ==================== УВЕДОМЛЕНИЯ ====================
 
-def notify_loop(vk):
+def _sync_bot_state(bot_state):
+    """Poll the admin switch and stop activity if the status API is unavailable."""
+    while True:
+        try:
+            enabled = api.bot_enabled()
+            if enabled != bot_state['enabled']:
+                bot_state['enabled'] = enabled
+                log.info('VK-бот %s в Django Admin',
+                         'включён' if enabled else 'отключён')
+        except ApiError as exc:
+            if bot_state['enabled']:
+                log.warning('Не удалось проверить состояние бота; '
+                            'повторная попытка: %s', exc)
+            bot_state['enabled'] = False
+        except Exception as exc:
+            log.exception('Ошибка в _sync_bot_state: %s', exc)
+            bot_state['enabled'] = False
+        time.sleep(BOT_CONTROL_POLL_INTERVAL)
+
+
+def notify_loop(vk, is_enabled):
     log.info('Фоновый поток уведомлений запущен')
     while True:
         try:
-            _process_pending_changes(vk)
+            if is_enabled():
+                try:
+                    _process_pending_changes(vk)
+                except Exception as e:
+                    log.exception('Ошибка в notify_loop: %s', e)
         except Exception as e:
-            log.exception('Ошибка в notify_loop: %s', e)
+            log.exception('Ошибка проверки состояния в notify_loop: %s', e)
         time.sleep(NOTIFY_INTERVAL)
 
 
@@ -1164,13 +1190,23 @@ def main():
     vk = vk_session.get_api()
     longpoll = VkBotLongPoll(vk_session, GROUP_ID)
 
-    notifier = threading.Thread(target=notify_loop, args=(vk,), daemon=True)
+    # Состояние бота объявляем ДО потоков, чтобы лямбда гарантированно
+    # видела уже созданный словарь.
+    bot_state = {'enabled': False}
+
+    notifier = threading.Thread(
+        target=notify_loop, args=(vk, lambda: bot_state['enabled']), daemon=True
+    )
+    state_thread = threading.Thread(
+        target=_sync_bot_state, args=(bot_state,), daemon=True
+    )
     notifier.start()
+    state_thread.start()
 
     log.info('Бот запущен. Группа: %s. Сайт: %s', GROUP_ID, SITE_URL)
 
     for event in longpoll.listen():
-        if event.type != VkBotEventType.MESSAGE_NEW:
+        if not bot_state['enabled'] or event.type != VkBotEventType.MESSAGE_NEW:
             continue
         try:
             _on_message(vk, event)

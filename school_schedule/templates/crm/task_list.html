@@ -1,7 +1,16 @@
 {% extends 'crm/base.html' %}
 {% block crm_title %}Задачи{% endblock %}
-{% block crm_heading %}Задачи{% endblock %}
+{% block crm_heading %}Задачи по расписанию{% endblock %}
 {% block crm_content %}
-<div class="crm-card"><div class="crm-head"><p>Напоминания и задачи команды.</p><a class="crm-btn" href="{% url 'schedule_app:crm_task_new' %}">Добавить задачу</a></div>
-{% if tasks %}<table class="crm-table"><thead><tr><th>Задача</th><th>Срок</th><th>Ответственный</th><th>Сделка</th><th>Статус</th><th>Действия</th></tr></thead><tbody>{% for task in tasks %}<tr><td>{{ task.title }}</td><td>{{ task.due_at|date:'d.m.Y H:i'|default:'—' }}</td><td>{{ task.assigned_to|default:'—' }}</td><td>{{ task.deal|default:'—' }}</td><td>{{ task.get_status_display }}</td><td><div class="crm-actions"><a href="{% url 'schedule_app:crm_task_edit' task.id %}">Изменить</a><form method="post" action="{% url 'schedule_app:crm_task_toggle' task.id %}">{% csrf_token %}<button class="crm-btn secondary" type="submit">{% if task.status == 'done' %}Открыть{% else %}Выполнено{% endif %}</button></form></div></td></tr>{% endfor %}</tbody></table>{% else %}<div class="crm-empty">Задач пока нет.</div>{% endif %}</div>
+<div class="crm-card">
+  <div class="crm-head"><p>Поручения по подготовке, проверке и публикации школьного расписания.</p><a class="crm-btn" href="{% url 'schedule_app:crm_task_new' %}">Добавить задачу</a></div>
+  <form method="get" class="crm-filters">
+    <label>Статус <select name="status"><option value="">Все</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>Исполнитель <select name="assignee"><option value="">Все</option><option value="me" {% if selected_assignee == 'me' %}selected{% endif %}>Мои задачи</option>{% for member in members %}<option value="{{ member.user_id }}" {% if selected_assignee == member.user_id|stringformat:'s' %}selected{% endif %}>{{ member.user.get_full_name|default:member.user.username }}</option>{% endfor %}</select></label>
+    <label>Срок <select name="due"><option value="">Любой</option><option value="overdue" {% if selected_due == 'overdue' %}selected{% endif %}>Просроченные</option><option value="upcoming" {% if selected_due == 'upcoming' %}selected{% endif %}>Предстоящие</option></select></label>
+    <label>Сортировка <select name="sort"><option value="due" {% if selected_sort == 'due' %}selected{% endif %}>По ближайшему сроку</option><option value="-due" {% if selected_sort == '-due' %}selected{% endif %}>По дальнему сроку</option><option value="status" {% if selected_sort == 'status' %}selected{% endif %}>По статусу</option><option value="assignee" {% if selected_sort == 'assignee' %}selected{% endif %}>По исполнителю</option></select></label>
+    <button class="crm-btn secondary" type="submit">Применить</button>
+  </form>
+  {% if tasks %}<table class="crm-table"><thead><tr><th>Задача</th><th>Школа</th><th>Срок</th><th>Исполнитель</th><th>Статус</th><th>Действия</th></tr></thead><tbody>{% for task in tasks %}<tr><td>{{ task.title }}</td><td>{{ task.school|default:'—' }}</td><td>{{ task.due_at|date:'d.m.Y H:i'|default:'—' }}</td><td>{{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:'—' }}</td><td>{{ task.get_status_display }}</td><td><div class="crm-actions"><a href="{% url 'schedule_app:crm_task_edit' task.id %}">Изменить</a><form method="post" action="{% url 'schedule_app:crm_task_toggle' task.id %}">{% csrf_token %}<button class="crm-btn secondary" type="submit">{% if task.status == 'done' %}Открыть{% else %}Выполнено{% endif %}</button></form></div></td></tr>{% endfor %}</tbody></table>{% else %}<div class="crm-empty">Задач по заданным фильтрам нет.</div>{% endif %}
+</div>
 {% endblock %}
